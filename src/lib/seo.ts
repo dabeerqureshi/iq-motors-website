@@ -358,8 +358,9 @@ export const vehicleSchema = (car: VehicleSchemaInput) => {
     offers: {
       "@type": "Offer",
       url,
-      price: car.price,
-      priceCurrency: "GBP",
+      ...(!car.isSold && car.price > 0
+        ? { price: car.price, priceCurrency: "GBP" }
+        : {}),
       itemCondition: "https://schema.org/UsedCondition",
       availability: car.isSold
         ? "https://schema.org/SoldOut"
@@ -407,20 +408,31 @@ export const vehicleSeo = (car: {
   year: number;
   price: number;
   mileage: number;
-}) => ({
-  path: `/car/${car.id}`,
-  title: interpolate(VEHICLE_TEMPLATES.title, {
-    year: car.year,
-    title: car.title,
-    price: formatPrice(car.price),
-  }),
-  description: interpolate(VEHICLE_TEMPLATES.description, {
-    year: car.year,
-    title: car.title,
-    price: formatPrice(car.price),
-    mileage: formatMileage(car.mileage),
-  }),
-});
+  isSold?: boolean;
+}) => {
+  if (car.isSold) {
+    return {
+      path: `/car/${car.id}`,
+      title: `${car.year} ${car.title} | Recently Sold | IQ Motors Ealing`,
+      description: `${car.year} ${car.title} with ${formatMileage(car.mileage)} miles. Recently sold by IQ Motors, Mercedes-Benz specialists in Ealing, West London.`,
+    };
+  }
+
+  return {
+    path: `/car/${car.id}`,
+    title: interpolate(VEHICLE_TEMPLATES.title, {
+      year: car.year,
+      title: car.title,
+      price: formatPrice(car.price),
+    }),
+    description: interpolate(VEHICLE_TEMPLATES.description, {
+      year: car.year,
+      title: car.title,
+      price: formatPrice(car.price),
+      mileage: formatMileage(car.mileage),
+    }),
+  };
+};
 
 /** Ready-made SEO payload for a configured static route. */
 export const pageSeo = (

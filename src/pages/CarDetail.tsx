@@ -99,6 +99,7 @@ const CarDetail = () => {
             year: car.year,
             price: car.price,
             mileage: car.mileage,
+            isSold: car.isSold ?? false,
           }),
           image: car.imageUrl[0] ?? undefined,
           schema: [
@@ -302,17 +303,19 @@ const CarDetail = () => {
             {/* Right column - Price, CTA and Dealership assurances */}
             <div className="lg:col-span-1">
               <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 lg:sticky lg:top-24 space-y-6">
-                <div>
-                  <span className="text-xs uppercase font-bold text-gray-500 tracking-wider">
-                    Showroom Price
-                  </span>
-                  <p className="text-3xl md:text-4xl font-extrabold text-cardealer-primary mt-1">
-                    {formattedPrice}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Competitive finance available from £{Math.round(car.price * 0.023)}/mo
-                  </p>
-                </div>
+                {!car.isSold && (
+                  <div>
+                    <span className="text-xs uppercase font-bold text-gray-500 tracking-wider">
+                      Showroom Price
+                    </span>
+                    <p className="text-3xl md:text-4xl font-extrabold text-cardealer-primary mt-1">
+                      {formattedPrice}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Competitive finance available from £{Math.round(car.price * 0.023)}/mo
+                    </p>
+                  </div>
+                )}
 
                 {!car.isSold ? (
                   <div className="space-y-3 pt-2">

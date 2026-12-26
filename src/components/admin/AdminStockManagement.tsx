@@ -263,8 +263,10 @@ const AdminStockManagement = () => {
   const validateForm = (): string | null => {
     if (!formData.title.trim()) return 'Make / Model is required';
     const price = Number(formData.price);
-    if (!formData.price.trim() || !Number.isFinite(price) || price <= 0) return 'Enter a valid price';
-    if (price > 10000000) return 'That price looks unrealistically high - please check it';
+    if (formData.is_available) {
+      if (!formData.price.trim() || !Number.isFinite(price) || price <= 0) return 'Enter a valid price';
+      if (price > 10000000) return 'That price looks unrealistically high - please check it';
+    }
     const year = Number(formData.year);
     const maxYear = new Date().getFullYear() + 1;
     if (!formData.year || !Number.isInteger(year) || year < 1900 || year > maxYear)
@@ -522,7 +524,9 @@ const AdminStockManagement = () => {
                 <div className='min-w-0'>
                   <p className='font-medium break-words'>{car.title}</p>
                   <p className='text-sm text-gray-500'>
-                    {formatPrice(car.price)} · {car.year || '–'} · {formatMileage(car.miles_driven)}
+                    {car.is_available
+                      ? `${formatPrice(car.price)} · ${car.year || '–'} · ${formatMileage(car.miles_driven)}`
+                      : `${car.year || '–'} · ${formatMileage(car.miles_driven)}`}
                   </p>
                 </div>
                 <Badge variant={car.is_available ? 'default' : 'secondary'}>
@@ -537,12 +541,21 @@ const AdminStockManagement = () => {
         {/* Desktop: full table */}
         <div className='hidden md:block overflow-x-auto'>
           <Table>
-            <TableHeader><TableRow><TableHead>Make / Model</TableHead><TableHead>Price</TableHead><TableHead>Year</TableHead><TableHead>Mileage</TableHead><TableHead>Available</TableHead><TableHead className='text-right'>Actions</TableHead></TableRow></TableHeader>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Make / Model</TableHead>
+                {showAvail && <TableHead>Price</TableHead>}
+                <TableHead>Year</TableHead>
+                <TableHead>Mileage</TableHead>
+                <TableHead>Available</TableHead>
+                <TableHead className='text-right'>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody>
               {cars.map(car => (
                 <TableRow key={car.id}>
                   <TableCell className='font-medium'>{car.title}</TableCell>
-                  <TableCell>{formatPrice(car.price)}</TableCell>
+                  {showAvail && <TableCell>{formatPrice(car.price)}</TableCell>}
                   <TableCell>{car.year || '–'}</TableCell>
                   <TableCell>{formatMileage(car.miles_driven)}</TableCell>
                   <TableCell>
@@ -624,10 +637,12 @@ const AdminStockManagement = () => {
                 <Label htmlFor='title'>Make / Model</Label>
                 <Input id='title' placeholder='Mercedes-Benz C-Class' value={formData.title} onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))} />
               </div>
-              <div className='space-y-2'>
-                <Label htmlFor='price'>Price (£)</Label>
-                <Input id='price' type='number' min='0' placeholder='25000' value={formData.price} onChange={e => setFormData(prev => ({ ...prev, price: e.target.value }))} />
-              </div>
+              {formData.is_available && (
+                <div className='space-y-2'>
+                  <Label htmlFor='price'>Price (£)</Label>
+                  <Input id='price' type='number' min='0' placeholder='25000' value={formData.price} onChange={e => setFormData(prev => ({ ...prev, price: e.target.value }))} />
+                </div>
+              )}
               <div className='space-y-2'>
                 <Label htmlFor='year'>Year</Label>
                 <Input id='year' type='number' min='1900' placeholder='2020' value={formData.year} onChange={e => setFormData(prev => ({ ...prev, year: e.target.value }))} />

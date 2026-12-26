@@ -33,9 +33,11 @@ const CarDetailsModal = ({ open, onClose, car }: CarDetailsModalProps) => {
         />
 
         <div className="mt-4 space-y-3">
-          <p className="text-lg font-semibold">
-            Price: {new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(car.price)}
-          </p>
+          {!car.isSold && (
+            <p className="text-lg font-semibold">
+              Price: {new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(car.price)}
+            </p>
+          )}
           <p className="text-md">Year: {car.year}</p>
           <p className="text-md">
             Mileage: {new Intl.NumberFormat("en-GB").format(car.mileage)} miles

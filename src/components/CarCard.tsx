@@ -99,9 +99,11 @@ const CarCard = ({ car, linkTo }: CarCardProps) => {
         <h3 className="text-xl font-bold mb-2 group-hover:text-cardealer-primary transition-colors duration-300">
           {car.title}
         </h3>
-        <p className="text-lg font-semibold text-cardealer-primary mb-2">
-          {formattedPrice}
-        </p>
+        {!car.isSold && (
+          <p className="text-lg font-semibold text-cardealer-primary mb-2">
+            {formattedPrice}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2 mb-3">
           {hasYear && (
             <Badge variant="outline" className="bg-gray-100">
